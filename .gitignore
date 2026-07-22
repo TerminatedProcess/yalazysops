@@ -28,3 +28,9 @@ go.work.sum
 # committed; .claude/settings.local.json is each contributor's personal
 # allowlist tweaks and should stay local.
 .claude/settings.local.json
+
+# Project shell aliases + local secrets (fork-cloned-project)
+.salias
+.env
+.envrc
+*_cookies.txt
