@@ -78,6 +78,8 @@ func (m Model) handleKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m.handleConfirmKey(msg)
 	case viewSearch:
 		return m.handleSearchKey(msg)
+	case viewEditDesc:
+		return m.handleEditDescKey(msg)
 	}
 	return m, nil
 }
@@ -129,6 +131,8 @@ func (m Model) handleListAction(key string) (tea.Model, tea.Cmd) {
 		return m.startCopy(m.currentNode())
 	case "e":
 		return m.startEdit(m.currentNode())
+	case "E":
+		return m.startEditDesc(m.currentNode())
 	case "n":
 		return m.startNew()
 	case "d":
@@ -200,7 +204,7 @@ func (m Model) viewListRender() string {
 		)
 	}
 
-	header := titleStyle.Render(" " + m.file + " ")
+	header := m.detailPanel()
 
 	var body strings.Builder
 	if len(m.flat) == 0 {
@@ -219,7 +223,7 @@ func (m Model) viewListRender() string {
 	}
 
 	return m.frame(header, body.String(), m.bottomBar(
-		"y copy   e edit   n new   d delete   ? history   / search   q quit",
+		"y copy   e edit   E desc   n new   d delete   ? history   / search   q quit",
 	))
 }
 
@@ -255,7 +259,11 @@ func (m *Model) renderRow(i int, row flatRow) string {
 	var name, suffix string
 	if n.IsLeaf() {
 		name = keyNameStyle.Render(n.Name)
-		suffix = "  " + fingerprintStyle.Render("sha256:"+n.Fingerprint+"…")
+		// The fingerprint moved to the detail panel; keep rows clean. A dim dot
+		// just marks that this key carries a description.
+		if m.descs[n.Path.Display()] != "" {
+			suffix = "  " + descDotStyle.Render("●")
+		}
 	} else {
 		marker := "▾"
 		if !m.expanded[n.Path.Display()] {

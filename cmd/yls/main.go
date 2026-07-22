@@ -99,6 +99,7 @@ Inside the TUI:
   h           collapse branch / move to parent
   y           copy value to clipboard (auto-clears in 30s)
   e           edit value (masked input, two-step confirm)
+  E           edit description (plaintext, shown in the detail panel)
   n           add new key under current branch
   d           delete value
   ?           git history for current value

@@ -16,6 +16,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
+	"github.com/libliflin/yalazysops/internal/desc"
 	"github.com/libliflin/yalazysops/internal/gitx"
 	"github.com/libliflin/yalazysops/internal/secure"
 	"github.com/libliflin/yalazysops/internal/sopsx"
@@ -69,6 +70,7 @@ const (
 	viewHistory
 	viewConfirmDelete
 	viewSearch
+	viewEditDesc
 )
 
 // Model is the root Bubbletea model.
@@ -86,6 +88,11 @@ type Model struct {
 	cursor   int
 	width    int
 	height   int
+
+	// descs maps a node's display path -> a plaintext description, loaded from
+	// the sidecar (see internal/desc). Non-secret metadata shown in the detail
+	// panel; edited with E.
+	descs map[string]string
 
 	// Mode
 	view view
@@ -124,7 +131,9 @@ type flatRow struct {
 // New returns the production Model: real sops shell-out, real gitx, real
 // clipboard. cmd/yls calls this.
 func New(file string, c *sopsx.Client) Model {
-	return newModel(file, c, &gitAdapter{sops: c}, secure.CopyToClipboard)
+	m := newModel(file, c, &gitAdapter{sops: c}, secure.CopyToClipboard)
+	m.descs = desc.Load(file)
+	return m
 }
 
 // newModel is the test-friendly constructor — accepts arbitrary backends and
@@ -136,6 +145,7 @@ func newModel(file string, sops sopsBackend, git gitBackend, cb clipboardFunc) M
 		git:          git,
 		clipboard:    cb,
 		expanded:     map[string]bool{},
+		descs:        map[string]string{},
 		view:         viewList,
 		clipboardTTL: 30 * time.Second,
 	}
@@ -326,6 +336,8 @@ func (m Model) View() string {
 		return m.viewConfirmRender()
 	case viewSearch:
 		return m.viewSearchRender()
+	case viewEditDesc:
+		return m.viewEditDescRender()
 	}
 	return ""
 }

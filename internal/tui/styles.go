@@ -49,4 +49,19 @@ var (
 
 	dimStyle = lipgloss.NewStyle().
 			Foreground(lipgloss.Color("#888888"))
+
+	// panelKeyStyle is the selected key's path shown at the top of the detail
+	// panel — bright and bold so it anchors the panel.
+	panelKeyStyle = lipgloss.NewStyle().
+			Foreground(lipgloss.Color("#FFFFFF")).
+			Bold(true)
+
+	// descStyle renders a (non-secret) description in the detail panel.
+	descStyle = lipgloss.NewStyle().
+			Foreground(lipgloss.Color("#A6E3A1")).
+			Italic(true)
+
+	// descDotStyle is the dim marker next to a list row that has a description.
+	descDotStyle = lipgloss.NewStyle().
+			Foreground(lipgloss.Color("#7D56F4"))
 )
