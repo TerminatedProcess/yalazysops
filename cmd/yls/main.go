@@ -104,7 +104,7 @@ Inside the TUI:
   d           delete value
   ?           git history for current value
   /           fuzzy search by key path
-  q           quit
+  esc/q       quit (esc also cancels an open edit/search)
 
 See README.md for the design doc and security model.`)
 }

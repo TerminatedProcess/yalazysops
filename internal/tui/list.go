@@ -96,7 +96,7 @@ func (m Model) handleListKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 // ok=false when the key isn't a nav key, so the caller can try actions next.
 func (m Model) handleListNav(key string) (tea.Model, tea.Cmd, bool) {
 	switch key {
-	case "q", "ctrl+c":
+	case "q", "esc", "ctrl+c":
 		return m, tea.Quit, true
 	case "j", "down":
 		if m.cursor < len(m.flat)-1 {
@@ -223,7 +223,7 @@ func (m Model) viewListRender() string {
 	}
 
 	return m.frame(header, body.String(), m.bottomBar(
-		"y copy   e edit   E desc   n new   d delete   ? history   / search   q quit",
+		"y copy   e edit   E desc   n new   d delete   ? history   / search   esc/q quit",
 	))
 }
 
