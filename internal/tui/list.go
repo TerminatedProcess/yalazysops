@@ -260,12 +260,8 @@ func (m *Model) renderRow(i int, row flatRow) string {
 
 	var name, suffix string
 	if n.IsLeaf() {
+		// Clean name only; the fingerprint/description live in the detail panel.
 		name = keyNameStyle.Render(n.Name)
-		// The fingerprint moved to the detail panel; keep rows clean. A dim dot
-		// just marks that this key carries a description.
-		if m.descs[n.Path.Display()] != "" {
-			suffix = "  " + descDotStyle.Render("●")
-		}
 	} else {
 		marker := "▾"
 		if !m.expanded[n.Path.Display()] {
