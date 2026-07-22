@@ -94,6 +94,13 @@ type Model struct {
 	// panel; edited with E.
 	descs map[string]string
 
+	// Peek state (opt-in partial reveal). peekKey/peekStr hold a stored value's
+	// "first5…last5" preview for the detail panel; peekInput toggles the same
+	// preview under the edit/new input so a pasted value can be verified.
+	peekKey   string
+	peekStr   string
+	peekInput bool
+
 	// Mode
 	view view
 
@@ -264,6 +271,14 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, clearStatusAfter(6 * time.Second)
 		}
 		defer msg.buf.Wipe()
+		if msg.purpose == "peek" {
+			// Build the partial preview, then let the deferred Wipe destroy the
+			// full plaintext — only the ~10 visible chars survive in peekStr.
+			m.peekKey = msg.path.Display()
+			m.peekStr = partialPeek(msg.buf.Bytes())
+			m.setStatus(fmt.Sprintf("Peek %s — auto-hides in %s", msg.path.Display(), peekTTL))
+			return m, tea.Batch(clearStatusAfter(peekTTL), clearPeekAfter(peekTTL))
+		}
 		if err := m.clipboard(msg.buf, m.clipboardTTL); err != nil {
 			m.setError(fmt.Sprintf("clipboard: %v", err))
 			return m, clearStatusAfter(6 * time.Second)
@@ -306,6 +321,11 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case clearStatusMsg:
 		m.status = ""
 		m.statusErr = false
+		return m, nil
+
+	case clearPeekMsg:
+		m.peekKey = ""
+		m.peekStr = ""
 		return m, nil
 	}
 	return m, nil

@@ -36,6 +36,7 @@ func (m inputModel) Update(msg tea.Msg) (inputModel, tea.Cmd) {
 
 func (m inputModel) View() string       { return m.ti.View() }
 func (m inputModel) Value() string      { return m.ti.Value() }
+func (m inputModel) Masked() bool       { return m.masked }
 func (m *inputModel) SetValue(s string) { m.ti.SetValue(s) }
 func (m *inputModel) Reset()            { m.ti.Reset() }
 func (m *inputModel) Focus() tea.Cmd    { return m.ti.Focus() }

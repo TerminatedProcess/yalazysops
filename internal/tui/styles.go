@@ -64,4 +64,11 @@ var (
 	// descDotStyle is the dim marker next to a list row that has a description.
 	descDotStyle = lipgloss.NewStyle().
 			Foreground(lipgloss.Color("#7D56F4"))
+
+	// peekStyle renders a partial (first5…last5) value peek — a deliberate,
+	// opt-in, temporary softening of the screen-safe default. Amber to signal
+	// "sensitive, on screen right now".
+	peekStyle = lipgloss.NewStyle().
+			Foreground(lipgloss.Color("#F9E2AF")).
+			Bold(true)
 )

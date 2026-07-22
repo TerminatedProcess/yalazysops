@@ -31,7 +31,11 @@ func (m Model) detailPanel() string {
 	}
 
 	if n.IsLeaf() {
-		lines = append(lines, fingerprintStyle.Render("sha256:"+n.Fingerprint+"…"))
+		if m.peekKey == n.Path.Display() && m.peekStr != "" {
+			lines = append(lines, peekStyle.Render("peek: "+m.peekStr))
+		} else {
+			lines = append(lines, fingerprintStyle.Render("sha256:"+n.Fingerprint+"…"))
+		}
 	} else {
 		lines = append(lines, dimStyle.Render(fmt.Sprintf("branch · %d member(s)", len(n.Children))))
 	}

@@ -22,6 +22,7 @@ func (m Model) startEdit(n *tree.Node) (tea.Model, tea.Cmd) {
 	m.editStep = 0
 	m.inputView = newInput(true, "new value")
 	m.stage1Val = nil
+	m.peekInput = false
 	return m, m.inputView.Focus()
 }
 
@@ -44,6 +45,7 @@ func (m Model) startNew() (tea.Model, tea.Cmd) {
 	m.editStep = 0
 	m.inputView = newInput(false, "key name")
 	m.stage1Val = nil
+	m.peekInput = false
 	return m, m.inputView.Focus()
 }
 
@@ -55,6 +57,11 @@ func (m Model) handleInputKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		return m, nil
 	case "enter":
 		return m.advanceEdit()
+	case "ctrl+r":
+		// Toggle a partial peek (first5…last5) of the value being entered, so a
+		// paste can be verified without fully exposing it.
+		m.peekInput = !m.peekInput
+		return m, nil
 	}
 	var cmd tea.Cmd
 	m.inputView, cmd = m.inputView.Update(msg)
@@ -67,32 +74,19 @@ func (m *Model) cancelEdit() {
 		m.stage1Val = nil
 	}
 	m.inputView.Reset()
+	m.peekInput = false
 	m.view = viewList
 }
 
-// advanceEdit handles Enter — moves to the next step or commits the write.
+// advanceEdit handles Enter — commits an edit, or advances the new-key flow
+// (name → value → save). There is no confirm step: re-typing a masked value
+// catches typos but does nothing for a paste (you can't compare two invisible
+// pastes). Use ctrl+r to reveal and eyeball the value before saving instead.
 func (m Model) advanceEdit() (tea.Model, tea.Cmd) {
 	val := m.inputView.Value()
 	switch m.view {
 	case viewEdit:
-		// Step 0: first value. Step 1: confirm.
-		if m.editStep == 0 {
-			m.stage1Val = secure.NewBuffer([]byte(val))
-			m.inputView.Reset()
-			m.editStep = 1
-			return m, nil
-		}
-		// Confirm step.
-		if string(m.stage1Val.Bytes()) != val {
-			m.stage1Val.Wipe()
-			m.stage1Val = nil
-			m.inputView.Reset()
-			m.editStep = 0
-			m.setError("Values didn't match. Try again.")
-			return m, clearStatusAfter(4e9)
-		}
-		buf := m.stage1Val
-		m.stage1Val = nil
+		buf := secure.NewBuffer([]byte(val))
 		m.inputView.Reset()
 		m.view = viewList
 		path := m.editPath
@@ -100,7 +94,7 @@ func (m Model) advanceEdit() (tea.Model, tea.Cmd) {
 		return m, setCmd(m.sops, m.file, path, buf)
 
 	case viewNew:
-		// Step 0: key name. Step 1: value. Step 2: confirm value.
+		// Step 0: key name. Step 1: value → save.
 		switch m.editStep {
 		case 0:
 			name := strings.TrimSpace(val)
@@ -113,21 +107,7 @@ func (m Model) advanceEdit() (tea.Model, tea.Cmd) {
 			m.inputView = newInput(true, "value")
 			return m, m.inputView.Focus()
 		case 1:
-			m.stage1Val = secure.NewBuffer([]byte(val))
-			m.inputView.Reset()
-			m.editStep = 2
-			return m, nil
-		case 2:
-			if string(m.stage1Val.Bytes()) != val {
-				m.stage1Val.Wipe()
-				m.stage1Val = nil
-				m.inputView.Reset()
-				m.editStep = 1
-				m.setError("Values didn't match. Try again.")
-				return m, clearStatusAfter(4e9)
-			}
-			buf := m.stage1Val
-			m.stage1Val = nil
+			buf := secure.NewBuffer([]byte(val))
 			path := append(sopsx.Path{}, m.newPath...)
 			path = append(path, m.editKey)
 			m.inputView.Reset()
@@ -143,13 +123,9 @@ func (m Model) viewEditRender() string {
 	var b strings.Builder
 	b.WriteString(titleStyle.Render(" Edit " + m.editPath.Display() + " "))
 	b.WriteString("\n\n")
-	body := "Current: (masked)\n\n"
-	if m.editStep == 0 {
-		body += "Enter new value: " + m.inputView.View()
-	} else {
-		body += "         Confirm: " + m.inputView.View()
-	}
-	body += "\n\n" + helpStyle.Render("[enter] save   [esc] cancel")
+	body := "New value: " + m.inputView.View()
+	body += m.peekLine()
+	body += "\n\n" + helpStyle.Render("[enter] save   [ctrl+r] peek   [esc] cancel")
 	b.WriteString(borderStyle.Render(body))
 	if m.status != "" {
 		b.WriteString("\n")
@@ -174,14 +150,13 @@ func (m Model) viewNewRender() string {
 	switch m.editStep {
 	case 0:
 		body = "Key name: " + m.inputView.View()
+		body += "\n\n" + helpStyle.Render("[enter] next   [esc] cancel")
 	case 1:
-		body = "Key:      " + m.editKey + "\n"
-		body += "Value:    " + m.inputView.View()
-	case 2:
-		body = "Key:      " + m.editKey + "\n"
-		body += "Confirm:  " + m.inputView.View()
+		body = "Key:   " + m.editKey + "\n"
+		body += "Value: " + m.inputView.View()
+		body += m.peekLine()
+		body += "\n\n" + helpStyle.Render("[enter] save   [ctrl+r] peek   [esc] cancel")
 	}
-	body += "\n\n" + helpStyle.Render("[enter] next   [esc] cancel")
 	b.WriteString(borderStyle.Render(body))
 	if m.status != "" {
 		b.WriteString("\n")

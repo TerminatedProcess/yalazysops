@@ -129,6 +129,8 @@ func (m Model) handleListAction(key string) (tea.Model, tea.Cmd) {
 	switch key {
 	case "y":
 		return m.startCopy(m.currentNode())
+	case "v":
+		return m.startPeek(m.currentNode())
 	case "e":
 		return m.startEdit(m.currentNode())
 	case "E":
@@ -223,7 +225,7 @@ func (m Model) viewListRender() string {
 	}
 
 	return m.frame(header, body.String(), m.bottomBar(
-		"y copy   e edit   E desc   n new   d delete   ? history   / search   esc/q quit",
+		"y copy   v peek   e edit   E desc   n new   d delete   ? history   / search   esc/q quit",
 	))
 }
 

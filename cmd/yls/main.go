@@ -98,7 +98,8 @@ Inside the TUI:
   l/enter     expand branch / copy leaf value
   h           collapse branch / move to parent
   y           copy value to clipboard (auto-clears in 30s)
-  e           edit value (masked input, two-step confirm)
+  v           peek value: first5…last5 in the detail panel (auto-hides)
+  e           edit value (masked; ctrl+r peeks the paste before saving)
   E           edit description (plaintext, shown in the detail panel)
   n           add new key under current branch
   d           delete value
