@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"sort"
 	"strconv"
+	"strings"
 
 	"gopkg.in/yaml.v3"
 
@@ -125,6 +126,14 @@ func walk(n *yaml.Node, path sopsx.Path, parent *Node) {
 				child.Fingerprint = fingerprint(v.Value)
 			}
 		}
+		// Display map keys alphabetically (case-insensitive); lists keep index order.
+		sort.SliceStable(parent.Children, func(i, j int) bool {
+			a, b := strings.ToLower(parent.Children[i].Name), strings.ToLower(parent.Children[j].Name)
+			if a != b {
+				return a < b
+			}
+			return parent.Children[i].Name < parent.Children[j].Name
+		})
 	case yaml.SequenceNode:
 		for i, v := range n.Content {
 			child := &Node{

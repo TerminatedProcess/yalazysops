@@ -47,14 +47,16 @@ db:
 	if len(db.Children) != 2 {
 		t.Fatalf("db has %d children, want 2", len(db.Children))
 	}
-	prod := db.Children[0]
+	// Map keys are sorted alphabetically: dev, prod.
+	prod := db.Children[1]
 	if prod.Name != "prod" {
 		t.Errorf("prod.Name = %q", prod.Name)
 	}
 	if len(prod.Children) != 2 {
 		t.Errorf("prod has %d children", len(prod.Children))
 	}
-	pw := prod.Children[0]
+	// Sorted: host, password.
+	pw := prod.Children[1]
 	if pw.Name != "password" || pw.Fingerprint == "" {
 		t.Errorf("password leaf = %+v", pw)
 	}

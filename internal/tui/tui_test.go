@@ -316,6 +316,7 @@ func TestTeatest_OpenExpandCopy(t *testing.T) {
 		return bytes.Contains(b, []byte("password"))
 	}, teatest.WithDuration(time.Second))
 
+	tm.Send(keyMsg("j")) // host (keys sorted)
 	tm.Send(keyMsg("j")) // password
 	tm.Send(keyMsg("y")) // copy
 
